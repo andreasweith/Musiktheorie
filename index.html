@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Notenquiz">
 <meta name="theme-color" content="#1f2a44">
@@ -38,7 +39,8 @@
   #accSide{display:none;gap:6px}
   #accSide .hbtn{flex:1;font-size:21px;padding:2px 0;line-height:1.2}
   @media (max-width:560px){.tools{width:100%;justify-content:flex-end}}
-  #main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;min-width:0;position:relative}
+  #app{background:var(--head)}
+  #main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;min-width:0;position:relative;background:var(--paper)}
   #left{flex:1 1 auto;display:flex;min-height:150px;position:relative}
   #stage{flex:1 1 auto;position:relative}
   #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -120,10 +122,13 @@
   .go{appearance:none;border:0;border-radius:14px;background:var(--ok);color:#fff;font:inherit;font-size:20px;font-weight:700;
     height:58px;width:100%;max-width:520px;align-self:center;flex:none}
   .go:disabled{background:rgba(255,255,255,.2);color:rgba(255,255,255,.6)}
+  .fsbtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));display:none}
+  .fsbtn.avail{display:block}
+  .fsbtn.on{background:#fff;color:var(--head)}
   .back{appearance:none;align-self:flex-start;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;
     font:inherit;font-size:15px;font-weight:600;border-radius:9px;padding:7px 12px;margin-bottom:12px}
   /* Lernschaubild */
-  #intro{position:fixed;inset:0;z-index:15;background:#fffdf8;display:none;flex-direction:column;
+  #intro{position:fixed;inset:0;z-index:15;background:linear-gradient(var(--head) env(safe-area-inset-top),#fffdf8 env(safe-area-inset-top));display:none;flex-direction:column;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   #intro.show{display:flex}
   #intro .ih{padding:12px 16px 4px;text-align:center}
@@ -152,7 +157,7 @@
   #reset{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
   #done{background:var(--head);color:#fff;border:0}
   body.tast .onlyT{display:none} body:not(.tast) .onlyK{display:none}
-  #wsv{position:fixed;inset:0;z-index:28;background:#5b6272;display:none;flex-direction:column;
+  #wsv{position:fixed;inset:0;z-index:28;background:linear-gradient(var(--head) env(safe-area-inset-top),#5b6272 env(safe-area-inset-top));display:none;flex-direction:column;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   #wsv.show{display:flex}
   .wsbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:var(--head);color:#fff}
@@ -161,7 +166,7 @@
   #wsbody{flex:1;overflow:auto;padding:12px;display:flex;justify-content:center;align-items:flex-start}
   #wcv{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35);flex:none}
   body.rot #app, body.rot #intro{position:fixed;top:0;left:var(--sw);width:var(--sh);height:var(--sw);
-    transform-origin:0 0;transform:rotate(90deg);padding:0}
+    transform-origin:0 0;transform:rotate(90deg);padding:0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top)}
   body.rot #main{flex-direction:row}
   body.rot #left{flex:1.2 1 0}
   body.rot #right{flex:1 1 0;justify-content:center;overflow:auto}
@@ -210,6 +215,7 @@
 </div>
 
 <div id="start" class="screen">
+  <button class="back fsbtn" id="bFs">Vollbild</button>
   <h1>Notenquiz</h1>
   <p class="sub">Musik · Klasse 5 und 6</p>
   <div class="tiles">
@@ -328,7 +334,7 @@ const TMN0={s0:'Terz-Raum',s1:'Quint-Raum',s2:'Oktav-Raum',s3:'16-Tonraum',a0:'V
 const TMLONG0={s0:'Terz-Raum',s1:'Quint-Raum',s2:'Oktav-Raum',s3:'16-Tonraum',a0:'Vorzeichen, große Oktave',a1:'Vorzeichen, kleine Oktave',a2:'Vorzeichen, eingestrichene Oktave',a3:'Vorzeichen, zweigestrichene Oktave'};
 
 /* ---------- Einstellungen ---------- */
-const DEF={kWhole:false,kView:3,kOcts:[true,true,true,true],tm:'s0',accOct:[false,false,true,false],nameOnly:false,help:false,mode:'noten',kbdNotes:false,kWhite:true,kBlack:true,kRare:true,kOne:false};
+const DEF={fs:true,kLock:false,kWhole:false,kView:3,kOcts:[true,true,true,true],tm:'s0',accOct:[false,false,true,false],nameOnly:false,help:false,mode:'noten',kbdNotes:false,kWhite:true,kBlack:true,kRare:true,kOne:false};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('notenquiz.s')||'null');if(s)S=Object.assign(S,s);}catch(e){}
 if(S.tm[0]==='a')S.tm='a';
@@ -510,6 +516,7 @@ function setView(v){
 }
 function linkToTast(){ // vom Töne-Quiz mit passender Einstellung zur Tastatur
   const tm=S.tm;
+  S.kLock=(tm==='s0'||tm==='s1'); // Terz-/Quint-Raum: Rahmen fest auf der Mitte
   if(tm==='s0'||tm==='s1'||tm==='s2'||tm==='s3'){
     S.kWhole=false;S.kView=(tm==='s0'||tm==='s1')?2:3;S.kWhite=true;S.kBlack=false;S.kRare=false;
   }else{
@@ -771,8 +778,12 @@ const KCOL={mark:'#f3c22f',ok:OK,bad:BAD,sel:SEL};
 function keyRects(){
   const V=VIEWS[S.kView],{kx,ky,kh,ww}=K,out=[],bw=ww*0.6,bh=kh*0.62;
   for(let i=0;i<V.n;i++)out.push({p:wP(V.s+i),x:kx+i*ww,y:ky,w:ww,h:kh,black:false});
-  for(let i=0;i<V.n-1;i++){const p=wP(V.s+i);
-    if([0,2,5,7,9].includes(p%12))out.push({p:p+1,x:kx+(i+1)*ww+BOFF[(p+1)%12]*ww-bw/2,y:ky,w:bw,h:bh,black:true});}
+  for(let i=0;i<V.n;i++){const p=wP(V.s+i);
+    if([0,2,5,7,9].includes(p%12)){
+      const x=kx+(i+1)*ww+BOFF[(p+1)%12]*ww-bw/2;
+      if(i<V.n-1)out.push({p:p+1,x,y:ky,w:bw,h:bh,black:true});
+      else out.push({p:p+1,x,y:ky,w:kx+V.n*ww-x,h:bh,black:true,half:true}); // angeschnittene Taste am rechten Rand
+    }}
   return out;
 }
 function drawKbd(c){
@@ -780,6 +791,8 @@ function drawKbd(c){
   const r=Math.min(7,K.ww*0.1);c.lineWidth=1.5;c.strokeStyle='#2a2a2a';
   for(const k of keyRects()){
     c.fillStyle=KCOL[kState[k.p]]||(k.black?'#1b1b1b':'#fff');
+    if(k.half){c.fillStyle='#1b1b1b';c.beginPath();c.moveTo(k.x,k.y);c.lineTo(k.x+k.w,k.y);c.lineTo(k.x+k.w,k.y+k.h);
+      c.lineTo(k.x+r*0.7,k.y+k.h);c.quadraticCurveTo(k.x,k.y+k.h,k.x,k.y+k.h-r*0.7);c.closePath();c.fill();c.stroke();continue;}
     rr(c,k.x,k.y,k.w,k.h,k.black?r*0.7:r);c.fill();c.stroke();
     if(!k.black&&S.help&&k.p%12===0){
       c.fillStyle=kState[k.p]?'#fff':'#6f7c99';c.font='700 '+Math.round(K.ww*0.32)+'px -apple-system,Segoe UI,Roboto,sans-serif';
@@ -798,8 +811,13 @@ function drawMini(c){
   c.fillStyle='#4a5468';c.font='600 11px -apple-system,Segoe UI,Roboto,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
   for(let o=0;o<=4;o++)c.fillText(noteName(0,0,o),M.x+(o*7+0.5)*ww,M.y+kh+12);
   const V=VIEWS[S.kView],fw=V.n*ww,fx=M.drag!=null?M.drag:M.x+V.s*ww;
-  c.fillStyle='rgba(47,95,208,.16)';c.strokeStyle=SEL;c.lineWidth=3;
+  const lk=S.kLock,fc=lk?'#6f7889':SEL;
+  c.fillStyle=lk?'rgba(111,120,137,.16)':'rgba(47,95,208,.16)';c.strokeStyle=fc;c.lineWidth=3;
   rrFull(c,fx-1,M.y-4,fw+2,kh+8,5);c.fill();c.stroke();
+  if(lk){ // Schloss: Rahmen gesperrt
+    const lx=fx+fw-4,ly=M.y-6;c.fillStyle=fc;c.fillRect(lx-7,ly-7,14,11);
+    c.lineWidth=2.2;c.beginPath();c.arc(lx,ly-7,4.5,Math.PI,0);c.stroke();
+  }
   c.restore();
 }
 function rrFull(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);
@@ -808,7 +826,7 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+
   c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.closePath();}
 function hitKbd(x,y){
   const ks=keyRects();
-  for(const k of ks)if(k.black&&x>=k.x&&x<=k.x+k.w&&y>=k.y&&y<=k.y+k.h)return k.p;
+  for(const k of ks)if(k.black&&!k.half&&x>=k.x&&x<=k.x+k.w&&y>=k.y&&y<=k.y+k.h)return k.p;
   for(const k of ks)if(!k.black&&x>=k.x&&x<=k.x+k.w&&y>=k.y&&y<=k.y+k.h)return k.p;
   return -1;
 }
@@ -851,6 +869,7 @@ function loc(e){ // Fingerposition im Canvas, auch wenn die Ansicht quer gedreht
 cv.addEventListener('pointerdown',e=>{
   unlockAudio();
   const lc=loc(e),px=lc.x,py=lc.y;
+  if(mode==='tast'&&K.mini&&py>=K.mini.y-10&&S.kLock){toast('Im Terz- und Quint-Raum bleibt der Rahmen fest.');return;}
   if(mode==='tast'&&K.mini&&py>=K.mini.y-10&&(phase==='await'||phase==='done')){ // Rahmen verschieben
     e.preventDefault();frameId=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
     frameMove(px);return;
@@ -1007,6 +1026,7 @@ function drawIntro(){
     const fs=Math.max(12,Math.min(21,ww*0.29));
     c.font='700 '+fs+'px -apple-system,Segoe UI,Roboto,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
     for(const k of keyRects()){
+      if(k.half)continue;
       const nm=keyNames(k.p).map(kName),x=k.x+k.w/2;
       if(k.black){
         c.strokeStyle='#9aa3b5';c.lineWidth=1.2;c.beginPath();c.moveTo(x,K.ky-4);c.lineTo(x,K.ky-8);c.stroke();
@@ -1195,10 +1215,23 @@ bNotes.addEventListener('click',()=>{S.kbdNotes=!S.kbdNotes;saveS();relayout(tru
 $('bToK').addEventListener('click',()=>{unlockAudio();linkToTast();});
 bSound.addEventListener('click',()=>{soundOn=!soundOn;applyClasses();unlockAudio();});
 $('bHome').addEventListener('click',()=>{clearTimers();phase='idle';(mode==='noten'?tmenu:startEl).classList.add('show');});
+/* Vollbild (iPad und Computer; auf dem iPhone erlaubt iOS es für Seiten nicht) */
+const fsEl=document.documentElement,fsReq=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen,
+      fsExit=document.exitFullscreen||document.webkitExitFullscreen,bFs=$('bFs');
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function enterFS(){if(!fsReq||fsOn())return;try{const p=fsReq.call(fsEl);if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function fsUpd(){bFs.classList.toggle('on',fsOn());bFs.textContent=fsOn()?'Vollbild beenden':'Vollbild';}
+if(fsReq){bFs.classList.add('avail');fsUpd();}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsUpd();updRot();layout();}));
+bFs.addEventListener('click',e=>{e.stopPropagation();
+  if(fsOn()){S.fs=false;saveS();try{const p=fsExit.call(document);if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+  else{S.fs=true;saveS();enterFS();}});
+document.addEventListener('pointerup',()=>{if(S.fs)enterFS();},{once:true}); // beim ersten Antippen
 startEl.addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t||t.disabled)return;
+  if(S.fs)enterFS();
   if(t.dataset.go==='noten'){tmenu.classList.add('show');startEl.classList.remove('show');return;}
-  mode='tast';S.mode=mode;saveS();inverse=false;score={ok:0,total:0};updScore();
+  mode='tast';S.mode=mode;S.kLock=false;saveS();inverse=false;score={ok:0,total:0};updScore();
   startEl.classList.remove('show');showIntro();
 });
 $('tBack').addEventListener('click',()=>{tmenu.classList.remove('show');startEl.classList.add('show');});
