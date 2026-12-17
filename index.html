@@ -45,6 +45,10 @@
   #stage{flex:1 1 auto;position:relative}
   #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
   #right{display:flex;flex-direction:column}
+  .flip{position:absolute;top:10px;left:10px;z-index:3;width:60px;height:60px;border-radius:50%;border:0;padding:0;
+    background:var(--ok);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+  .flip svg{width:32px;height:32px}
+  .flip.inv{background:#d0342c}
   #prompt{padding:6px 12px 8px;text-align:center;min-height:56px;display:flex;flex-direction:column;justify-content:center}
   #pmain{font-size:19px;font-weight:650}
   #psub{font-size:14px;opacity:.75;margin-top:2px;min-height:17px}
@@ -55,7 +59,7 @@
   .row.oct{grid-template-columns:1fr 1fr 1.15fr 1.15fr .95fr}
   body.nameonly .row.oct, body.tast .row.oct{display:none}
   body.tast.kwhole .row.oct{display:grid}
-  body.stamm .r1, body.stamm .r2{display:none}
+  body.stamm .r1, body.stamm .r2, body.kstamm .r1, body.kstamm .r2{display:none}
   .key{appearance:none;border:1.5px solid var(--line);border-radius:9px;background:var(--row0);
     color:var(--ink);font-size:17px;font-weight:600;height:44px;padding:0;font-family:inherit}
   .r1 .key{background:var(--row1)} .r2 .key{background:var(--row2)}
@@ -77,18 +81,19 @@
     body.land.tast .hbtn{padding:6px 4px;font-size:14px}
     body.land.kn:not(.inv) #accSide{display:flex;margin-top:auto}
   /* Tastatur: Anweisungen links neben der Tastatur – gleich in Hoch- und Querformat */
-  body.land.tast #main{flex-direction:row}
+  /* Tastatur: weißes Feld oben bis zum Rand, Aufgabe darunter */
+  body.land.tast #main{flex-direction:column}
   body.land.tast #left{flex:1 1 0;min-height:0;min-width:0}
-  body.land.tast #right{order:-1;flex:0 0 232px;justify-content:center;overflow:auto;border-right:1px solid var(--line)}
-  body.land.tast:not(.kn):not(.inv) #right{flex-basis:330px}
-  body.land.tast #prompt{flex-direction:column;min-height:0;padding:8px 10px}
-  body.land.tast #pmain{font-size:18px} body.land.tast #target{font-size:26px;margin:2px 0 0}
-  body.land.tast #psub{font-size:14px;min-height:0;margin-top:3px}
-  body.land.tast #pad{padding:4px 8px 8px;gap:5px}
-  body.land.tast .key{height:38px;font-size:16px}
-  body.land.tast .row.oct .key{height:38px;font-size:12.5px}
-  body.land.tast .row.oct .key small{font-size:10.5px}
-  body.land.tast #next{position:static;margin:4px 10px 8px;height:46px;font-size:17px}
+  body.land.tast #right{order:1;flex:0 0 auto;flex-direction:row;align-items:center;gap:10px;padding:4px 10px 6px;border-top:1px solid var(--line);overflow:visible}
+  body.land.tast #prompt{flex:1 1 auto;min-height:50px;padding:2px 6px}
+  body.land.tast #pmain{font-size:18px} body.land.tast #target{font-size:26px;margin:1px 0 0}
+  body.land.tast #psub{font-size:14px;min-height:0;margin-top:2px}
+  body.land.tast #pad{flex:0 0 auto;width:min(380px,52%);padding:0;gap:4px}
+  body.land.tast .key{height:34px;font-size:16px}
+  body.land.tast .row.oct .key{height:34px;font-size:12.5px;line-height:1}
+  body.land.tast .row.oct .key small{font-size:10px}
+  body.land.tast #next{position:static;flex:0 0 auto;margin:0;height:46px;padding:0 20px;font-size:17px}
+  body.tast #bSel{display:none}
   /* Startseite und Töne-Menü */
   .screen{position:fixed;inset:0;z-index:20;background:var(--head);color:#fff;display:none;flex-direction:column;
     padding:calc(22px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));overflow:auto}
@@ -104,7 +109,8 @@
   .tile:disabled{background:rgba(255,255,255,.12);color:#fff}
   .tile:disabled small{opacity:.8}
   @media (orientation:landscape){#start .tiles{grid-template-columns:repeat(5,1fr)} #start .tile{min-height:150px}}
-  #tmenu h2{font-size:30px;margin:6px 0 12px}
+  #tmenu h2,#kmenu h2{font-size:30px;margin:6px 0 12px}
+  #kmenu .tile{min-height:110px}
   #tmenu h2.second{margin-top:30px}
   #tmenu .tile{min-height:92px}
   #tmenu .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -134,10 +140,13 @@
   #intro .ih{padding:12px 16px 4px;text-align:center}
   #intro .ih b{font-size:20px} #intro .ih div{font-size:14px;opacity:.75;margin-top:3px}
   #iscroll{flex:1;overflow:auto;position:relative;display:flex;flex-direction:column}
-  .iwrap{margin:auto 0;width:100%}
+  .iwrap{margin:0 0 auto;width:100%}
   #icv{display:block;width:100%}
-  #itext{padding:2px 18px 10px;font-size:17px;line-height:1.45;max-width:760px;margin:0 auto}
-  #itext p{margin:6px 0} #itext .r{color:#d22b2b} #itext .g{color:#1f9d4c}
+  #itext{padding:6px 20px 8px;font-size:21px;line-height:1.4;max-width:760px;margin:0 auto;font-weight:500}
+  #itext p{margin:6px 0}
+  #itext .abc{display:grid;grid-template-columns:repeat(9,auto);justify-content:start;gap:2px 12px;font-size:28px;font-weight:700;margin:6px 0 4px 4px}
+  #itext .abc i{font-style:normal;opacity:.45;font-weight:400}
+  #itext .abc .x{color:#9aa0ab;text-decoration:line-through} #itext .r{color:#d22b2b} #itext .g{color:#1f9d4c}
   #intro .if{padding:10px;text-align:center;font-weight:650;color:#fff;background:var(--head);font-size:17px}
   /* Auswahl */
   #sheet{position:fixed;inset:0;background:rgba(10,15,30,.45);z-index:25;display:none;align-items:flex-end;justify-content:center}
@@ -196,7 +205,6 @@
       <button class="hbtn" id="bSound">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
         Ton</button>
-      <button class="hbtn" id="bInv">Invers</button>
       <button class="hbtn" id="bHelp">Hilfe</button>
       <button class="hbtn" id="bSel">Auswahl</button>
       <button class="hbtn" id="bNotes">Notenzeile</button>
@@ -205,7 +213,11 @@
     <div id="accSide"><button class="hbtn" data-acc="1">♯</button><button class="hbtn" data-acc="-1">♭</button></div>
   </header>
   <div id="main">
-    <div id="left"><div id="stage"><canvas id="cv"></canvas></div></div>
+    <div id="left"><div id="stage"><canvas id="cv"></canvas>
+      <button id="bInv" class="flip" aria-label="Invers umschalten" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19.5 9.5A7.8 7.8 0 0 0 5.4 7.2"/><path d="M5 3.5v4h4"/><path d="M4.5 14.5a7.8 7.8 0 0 0 14.1 2.3"/><path d="M19 20.5v-4h-4"/></svg>
+      </button></div></div>
     <div id="right">
       <div id="prompt"><div id="pmain"></div><div id="target"></div><div id="psub"></div></div>
       <div id="pad"></div>
@@ -242,19 +254,28 @@
   </div>
   <h2 class="second">Vorzeichen</h2>
   <div class="tiles">
+    <button class="tile tog" data-ao="0"><b>Große Oktave</b><small>Cis … B</small></button>
+    <button class="tile tog" data-ao="1"><b>Kleine Oktave</b><small>cis … b</small></button>
     <button class="tile tog" data-ao="2"><b>Eingestrichene Oktave</b><small>cis′ … b′</small></button>
     <button class="tile tog" data-ao="3"><b>Zweigestrichene Oktave</b><small>cis″ … b″</small></button>
-    <button class="tile tog" data-ao="1"><b>Kleine Oktave</b><small>cis … b</small></button>
-    <button class="tile tog" data-ao="0"><b>Große Oktave</b><small>Cis … B</small></button>
     <button class="tile tog all" data-ao="all"><b>Ganzer Tonraum</b><small>alle vier Oktaven</small></button>
   </div>
   <p class="sub" id="aHint">Eine oder mehrere Oktaven antippen.</p>
   <button id="aGo" class="go">Los geht’s</button>
 </div>
 
+<div id="kmenu" class="screen">
+  <button class="back" id="kBack">← Start</button>
+  <h2>Tastatur</h2>
+  <div class="tiles">
+    <button class="tile" data-km="one"><b>Kleine Oktave</b><small>Tastennamen ohne Tonraum – Rahmen verschiebbar</small></button>
+    <button class="tile" data-km="all"><b>Ganzer Tonraum</b><small>alle vier Oktaven, Name mit Tonraum</small></button>
+  </div>
+</div>
+
 <div id="intro">
   <div class="ih"><b id="ititle"></b><div id="isub"></div></div>
-  <div id="iscroll"><div class="iwrap"><canvas id="icv"></canvas><div id="itext"></div></div></div>
+  <div id="iscroll"><div class="iwrap"><div id="itext"></div><canvas id="icv"></canvas></div></div>
   <div class="if">Antippen – los geht’s</div>
 </div>
 
@@ -334,7 +355,7 @@ const TMN0={s0:'Terz-Raum',s1:'Quint-Raum',s2:'Oktav-Raum',s3:'16-Tonraum',a0:'V
 const TMLONG0={s0:'Terz-Raum',s1:'Quint-Raum',s2:'Oktav-Raum',s3:'16-Tonraum',a0:'Vorzeichen, große Oktave',a1:'Vorzeichen, kleine Oktave',a2:'Vorzeichen, eingestrichene Oktave',a3:'Vorzeichen, zweigestrichene Oktave'};
 
 /* ---------- Einstellungen ---------- */
-const DEF={fs:true,kLock:false,kWhole:false,kView:3,kOcts:[true,true,true,true],tm:'s0',accOct:[false,false,true,false],nameOnly:false,help:false,mode:'noten',kbdNotes:false,kWhite:true,kBlack:true,kRare:true,kOne:false};
+const DEF={fs:true,kLock:false,kRange:null,kViews:null,kWhole:false,kView:3,kOcts:[true,true,true,true],tm:'s0',accOct:[false,false,true,false],nameOnly:false,help:false,mode:'noten',kbdNotes:false,kWhite:true,kBlack:true,kRare:true,kOne:false};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('notenquiz.s')||'null');if(s)S=Object.assign(S,s);}catch(e){}
 if(S.tm[0]==='a')S.tm='a';
@@ -364,22 +385,24 @@ function isStamm(){return S.tm[0]==='s';}
 function toneEntries(){
   const e=[];
   if(isStamm()){ // vom c′ aus: nach unten im Bass-, nach oben im Violinschlüssel
-    const n=SPAN[+S.tm[1]];
-    for(let D=28-n;D<=28;D++)e.push({D,staff:'B',acc:0});
-    for(let D=28;D<=28+n;D++)e.push({D,staff:'T',acc:0});
+    const k=+S.tm[1],n=SPAN[k],prev=k?SPAN[k-1]:99; // neu hinzugekommene Töne zählen doppelt
+    for(let D=28-n;D<=28;D++)e.push({D,staff:'B',acc:0,w:28-D>prev?2:1});
+    for(let D=28;D<=28+n;D++)e.push({D,staff:'T',acc:0,w:D-28>prev?2:1});
   }else{ // Vorzeichen in den gewählten Oktaven
     for(const o of accOcts()){const st=o>=2?'T':'B';
       for(const a of [1,-1])for(let L=0;L<7;L++)e.push({D:Dof(L,o),staff:st,acc:a});}
   }
   return e;
 }
-function pool(){return toneEntries().map(x=>({L:x.D%7,acc:x.acc,oct:Math.floor(x.D/7)-2,D:x.D,staff:x.staff}));}
+function weighted(list){const o=[];for(const x of list)for(let i=0;i<(x.w||1);i++)o.push(x);return o;}
+function pool(){return weighted(toneEntries()).map(x=>({L:x.D%7,acc:x.acc,oct:Math.floor(x.D/7)-2,D:x.D,staff:x.staff}));}
 function pick(arr,keyf){let x,k,g=0;do{x=arr[Math.floor(Math.random()*arr.length)];k=keyf(x);}while(k===lastKey&&arr.length>1&&g++<30);lastKey=k;return x;}
 
 function newQuestion(){
   clearTimers();
   attempts=0;phase='await';sel={name:null,oct:null};kState={};setPend(0);cur=null;
   nextBtn.classList.remove('show');clearKeys();
+  updOctKeys();
   if(mode==='tast'){newTast();draw();return;}
   Q=pick(pool(),q=>'n'+q.L+'/'+q.acc+'/'+q.oct+q.staff);
   if(inverse){
@@ -408,7 +431,8 @@ function keyNames(p){
 function viewOfP(p){return [0,1,3,4][Math.min(3,Math.floor(p/12))];}
 function kName(n){return S.kWhole?noteName(n.L,n.a,n.o):pc(n.L,n.a);}
 function kPool(){
-  const ks=S.kWhole?[...Array(49).keys()].filter(p=>S.kOcts[Math.min(3,Math.floor(p/12))]):viewKeys(S.kView);
+  let ks=S.kWhole?[...Array(49).keys()].filter(p=>S.kOcts[Math.min(3,Math.floor(p/12))]):viewKeys(S.kView);
+  if(S.kRange){const r=ks.filter(p=>p>=S.kRange[0]&&p<=S.kRange[1]);if(r.length)ks=r;} // nur der Tonraum aus dem Töne-Quiz
   let f=ks.filter(p=>(isWhite(p)?S.kWhite:S.kBlack)&&keyNames(p).length);
   if(!f.length)f=ks.filter(p=>keyNames(p).length);
   return f;
@@ -517,6 +541,9 @@ function setView(v){
 function linkToTast(){ // vom Töne-Quiz mit passender Einstellung zur Tastatur
   const tm=S.tm;
   S.kLock=(tm==='s0'||tm==='s1'); // Terz-/Quint-Raum: Rahmen fest auf der Mitte
+  // Tonraum aus dem Töne-Quiz übernehmen (p: C = 0, c = 12, c′ = 24, c″ = 36, c‴ = 48)
+  S.kRange={s0:[21,28],s1:[17,31],s2:[12,36]}[tm]||null;   // Terz a–e′, Quint f–g′, Oktav c–c″
+  S.kViews=tm==='s2'?[1,3]:null;                            // Oktav: Rahmen nur klein und eingestrichen
   if(tm==='s0'||tm==='s1'||tm==='s2'||tm==='s3'){
     S.kWhole=false;S.kView=(tm==='s0'||tm==='s1')?2:3;S.kWhite=true;S.kBlack=false;S.kRare=false;
   }else{
@@ -524,7 +551,7 @@ function linkToTast(){ // vom Töne-Quiz mit passender Einstellung zur Tastatur
     if(o.length===1){S.kWhole=false;S.kView=[0,1,3,4][o[0]];}
     else{S.kWhole=true;S.kOcts=[0,1,2,3].map(i=>o.includes(i));}
   }
-  mode='tast';S.mode=mode;saveS();inverse=false;score={ok:0,total:0};updScore();
+  mode='tast';S.mode=mode;saveS();inverse=true;score={ok:0,total:0};updScore();
   relayout(true);
 }
 
@@ -599,6 +626,11 @@ function pickName(b){
 function pickOct(b){unlockAudio();if(inverse||phase!=='await')return;sel.oct=b;refreshSel();if(mode==='tast')tryTast();else tryEval();}
 function tryTast(){if(!sel.name||!sel.oct)return;phase='judge';const n=sel.name,o=sel.oct;
   later(()=>tastAnswer(+n.dataset.L,+n.dataset.a,+o.dataset.o,[n,o]),200);}
+function updOctKeys(){ // nur die Tonräume zeigen, die im Quiz vorkommen
+  const os=new Set(mode==='noten'?pool().map(q=>q.oct):[0,1,2,3,4]);let n=0;
+  octKeys.forEach((b,o)=>{const on=os.has(o);b.style.display=on?'':'none';if(on)n++;});
+  octKeys[0].parentNode.style.gridTemplateColumns='repeat('+n+',1fr)';
+}
 function tryEval(){if(!sel.name||(!S.nameOnly&&!sel.oct))return;phase='judge';later(evalForward,220);}
 function solutionKeys(){return [findName(Q.L,Q.acc),S.nameOnly?null:octKeys[Q.oct]];}
 function evalForward(){
@@ -640,24 +672,24 @@ function layout(){
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   if(mode==='noten'){
     const gap=4;
-    s=Math.min(H/(4+4+gap+4+4+0.6),W/12,34);
-    const top0=(H-(2+4+gap+4+2)*s)/2;
+    s=Math.min((H-56)/16.2,W/12,34);
+    const top0=Math.max((H-16*s)/2,74-0.58*s); // oben links Platz für den runden Invers-Knopf
     G.tTop=top0+2*s;G.tBot=G.tTop+4*s;G.bTop=G.tBot+gap*s;G.bBot=G.bTop+4*s;
     G.left=Math.max(10,W*0.04)+1.4*s;G.right=W-Math.max(10,W*0.04);
     G.noteX=G.left+(G.right-G.left)*0.56;
   }else{
-    const m=8,miniH=Math.min(56,Math.max(36,H*0.15)),mw=Math.min(W-2*m-16,29*17);
-    K.mini={x:(W-mw)/2,y:H-m-miniH+4,w:mw,h:miniH-4,drag:null};
+    const m=8,lm=78,miniH=Math.min(56,Math.max(36,H*0.17)),mw=Math.min(W-lm-m-16,29*17);
+    K.mini={x:lm+(W-lm-m-mw)/2,y:H-m-miniH+4,w:mw,h:miniH-4,drag:null};
     let y0=m,h=K.mini.y-12-m;
     if(S.kbdNotes){ // Doppelsystem über der Tastatur
       const sh=h*0.56;
       s=Math.min(sh/16.6,W/24,18);
       G.tTop=y0+(sh-16*s)/2+2*s;G.tBot=G.tTop+4*s;G.bTop=G.tBot+4*s;G.bBot=G.bTop+4*s;
-      const wd=Math.min(W-2*m-1.6*s,26*s);G.left=(W-wd)/2+0.8*s;G.right=G.left+wd;
+      const wd=Math.min(W-lm-m-1.6*s,26*s);G.left=lm+(W-lm-m-wd)/2+0.8*s;G.right=G.left+wd;
       y0+=sh+4;h-=sh+4;
     }
-    const n=VIEWS[S.kView].n,ww=Math.min((W-2*m-16)/n,h/2.5);
-    K.ww=ww;K.kw=n*ww;K.kh=Math.min(h,ww*3.4);K.kx=(W-K.kw)/2;K.ky=y0+(h-K.kh)/2;
+    const n=VIEWS[S.kView].n,ww=Math.min((W-lm-m-8)/n,h/2.5);
+    K.ww=ww;K.kw=n*ww;K.kh=Math.min(h,ww*3.4);K.kx=lm+(W-lm-m-K.kw)/2;K.ky=y0+(h-K.kh)/2;
     if(!S.kbdNotes){ // Tastatur und Miniatur zusammen mittig
       const tot=K.kh+16+K.mini.h;K.ky=Math.max(m,(H-tot)/2);K.mini.y=K.ky+K.kh+16;
     }
@@ -892,7 +924,8 @@ function frameMove(px){
 }
 function frameEnd(){
   const M=K.mini,ww=M.w/29,c=M.drag+VIEWS[S.kView].n*ww/2;let best=0,bd=1e9;
-  VIEWS.forEach((V,i)=>{const d=Math.abs(M.x+(V.s+V.n/2)*ww-c);if(d<bd){bd=d;best=i;}});
+  const allow=S.kViews||[0,1,3,4]; // die Mitte (f–g′) gibt es nur gesperrt im Terz-/Quint-Raum
+  VIEWS.forEach((V,i)=>{if(!allow.includes(i))return;const d=Math.abs(M.x+(V.s+V.n/2)*ww-c);if(d<bd){bd=d;best=i;}});
   M.drag=null;frameId=null;setView(best);
 }
 function move(e){
@@ -948,7 +981,9 @@ function showIntro(){
   }else if(isStamm()){
     const sz=+S.tm[1];
     $('ititle').textContent=tmLong();sub='Vom c′ aus nach oben im Violinschlüssel, nach unten im Bassschlüssel';
-    if(sz===0)tx+='<p>Ersetze beim Alphabet das <b>B</b> durch das <b>H</b>: … a – <b>h</b> – c …</p>';
+    if(sz===0)tx+='<p>Ersetze beim Alphabet das <b>b</b> durch das <b>h</b>:</p>'+
+      '<div class="abc"><span>a</span><i>–</i><span class="x">b</span><i>–</i><span>c</span><i>–</i><span>d</span><i>–</i><span>e</span>'+
+      '<span>a</span><i>–</i><span class="r">h</span><i>–</i><span>c</span><i>–</i><span>d</span><i>–</i><span>e</span></div>';
     if(sz===1)tx+='<p>Das <b>g</b> liegt über dem f auf der <b class="r">g-Linie</b>. Diese zweite Linie ist rot eingefärbt.</p>'+
       '<p>Das <b>f</b> liegt unter dem g und liegt auf der <b class="g">f-Linie</b>. Diese vierte Linie ist grün eingefärbt.</p>';
   }else{
@@ -1093,13 +1128,14 @@ function pdfName(pc_,L,a,o,cx,y,size){ // Notenname mittig, Oktavstriche als kle
 }
 function bag(list,n){ // gemischte Auswahl mit Wiederholungen, keine zwei gleichen nacheinander
   const out=[];let last=null;
-  while(out.length<n){const x=list[Math.floor(Math.random()*list.length)];if(list.length>1&&x===last)continue;out.push(x);last=x;}
+  const many=new Set(list).size>1;
+  while(out.length<n){const x=list[Math.floor(Math.random()*list.length)];if(many&&x===last)continue;out.push(x);last=x;}
   return out;
 }
 /* Arbeitsblatt: Zufallsauswahl einmal erzeugen, dann als Vorschau (Canvas) und PDF zeichnen */
 let WS=null;
 function wsGen(){
-  const e=toneEntries(),T=e.filter(x=>x.staff==='T'),B=e.filter(x=>x.staff==='B');
+  const e=weighted(toneEntries()),T=e.filter(x=>x.staff==='T'),B=e.filter(x=>x.staff==='B');
   const part=list=>list.length?{l:bag(list,4),r:bag(list,4)}:null;
   return {title:'Arbeitsblatt Notenlesen – '+tmLong(),sys:[0,1,2,3].map(()=>({T:part(T),B:part(B)}))};
 }
@@ -1205,8 +1241,9 @@ function applyClasses(){
   document.body.classList.toggle('inv',inverse);
   document.body.classList.toggle('nameonly',S.nameOnly);
   document.body.classList.toggle('stamm',mode==='noten'&&isStamm());
+  document.body.classList.toggle('kstamm',mode==='tast'&&!S.kBlack&&!S.kRare);
   $('title').textContent=mode==='tast'?'Tastatur':tmShort();
-  bInv.classList.toggle('on',inverse);bHelp.classList.toggle('on',S.help);bNotes.classList.toggle('on',S.kbdNotes);bSound.classList.toggle('on',soundOn);
+  bInv.classList.toggle('inv',inverse);bInv.setAttribute('aria-pressed',inverse);bHelp.classList.toggle('on',S.help);bNotes.classList.toggle('on',S.kbdNotes);bSound.classList.toggle('on',soundOn);
 }
 function relayout(newQ){applyClasses();requestAnimationFrame(()=>{layout();if(newQ)newQuestion();});}
 bInv.addEventListener('click',()=>{inverse=!inverse;relayout(true);});
@@ -1214,7 +1251,7 @@ bHelp.addEventListener('click',()=>{S.help=!S.help;saveS();applyClasses();draw()
 bNotes.addEventListener('click',()=>{S.kbdNotes=!S.kbdNotes;saveS();relayout(true);});
 $('bToK').addEventListener('click',()=>{unlockAudio();linkToTast();});
 bSound.addEventListener('click',()=>{soundOn=!soundOn;applyClasses();unlockAudio();});
-$('bHome').addEventListener('click',()=>{clearTimers();phase='idle';(mode==='noten'?tmenu:startEl).classList.add('show');});
+$('bHome').addEventListener('click',()=>{clearTimers();phase='idle';(mode==='noten'?tmenu:$('kmenu')).classList.add('show');});
 /* Vollbild (iPad und Computer; auf dem iPhone erlaubt iOS es für Seiten nicht) */
 const fsEl=document.documentElement,fsReq=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen,
       fsExit=document.exitFullscreen||document.webkitExitFullscreen,bFs=$('bFs');
@@ -1231,8 +1268,16 @@ startEl.addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t||t.disabled)return;
   if(S.fs)enterFS();
   if(t.dataset.go==='noten'){tmenu.classList.add('show');startEl.classList.remove('show');return;}
-  mode='tast';S.mode=mode;S.kLock=false;saveS();inverse=false;score={ok:0,total:0};updScore();
-  startEl.classList.remove('show');showIntro();
+  kmenu.classList.add('show');startEl.classList.remove('show');
+});
+const kmenu=$('kmenu');
+$('kBack').addEventListener('click',()=>{kmenu.classList.remove('show');startEl.classList.add('show');});
+kmenu.addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t)return;
+  Object.assign(S,{kLock:false,kRange:null,kViews:null,kWhite:true,kBlack:true,kRare:true,kOne:false,kView:1,
+    kWhole:t.dataset.km==='all',kOcts:[true,true,true,true]});
+  mode='tast';S.mode=mode;saveS();inverse=true;score={ok:0,total:0};updScore();
+  kmenu.classList.remove('show');showIntro();
 });
 $('tBack').addEventListener('click',()=>{tmenu.classList.remove('show');startEl.classList.add('show');});
 tmenu.addEventListener('click',e=>{
@@ -1245,7 +1290,7 @@ tmenu.addEventListener('click',e=>{
   startTone(t.dataset.tm);
 });
 function startTone(tm){
-  mode='noten';S.mode=mode;S.tm=tm;saveS();inverse=false;score={ok:0,total:0};updScore();
+  mode='noten';S.mode=mode;S.tm=tm;saveS();inverse=true;score={ok:0,total:0};updScore();
   tmenu.classList.remove('show');showIntro();
 }
 function refreshAcc(){
