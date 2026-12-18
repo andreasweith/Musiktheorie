@@ -396,7 +396,24 @@ function toneEntries(){
 }
 function weighted(list){const o=[];for(const x of list)for(let i=0;i<(x.w||1);i++)o.push(x);return o;}
 function pool(){return weighted(toneEntries()).map(x=>({L:x.D%7,acc:x.acc,oct:Math.floor(x.D/7)-2,D:x.D,staff:x.staff}));}
-function pick(arr,keyf){let x,k,g=0;do{x=arr[Math.floor(Math.random()*arr.length)];k=keyf(x);}while(k===lastKey&&arr.length>1&&g++<30);lastKey=k;return x;}
+/* Kartenstapel: jeder Ton kommt einmal pro Runde dran (doppelt gewichtete zweimal), erst dann wird neu gemischt.
+   Nie zweimal derselbe direkt hintereinander, auch nicht über den Rundenwechsel. */
+function shuffleNoRepeat(arr,keyf,first){
+  const ks=new Set(arr.map(keyf));let best=null;
+  for(let tr=0;tr<60;tr++){
+    const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    let ok=ks.size<2||keyf(a[0])!==first;
+    for(let i=1;ok&&i<a.length;i++)if(ks.size>1&&keyf(a[i])===keyf(a[i-1]))ok=false;
+    if(ok)return a;best=a;
+  }
+  return best;
+}
+const decks={};
+function pick(arr,keyf){
+  const sig=arr.map(keyf).join('|');let d=decks[sig];
+  if(!d||!d.cards.length){d=decks[sig]={cards:shuffleNoRepeat(arr,keyf,lastKey)};}
+  const x=d.cards.shift();lastKey=keyf(x);return x;
+}
 
 function newQuestion(){
   clearTimers();
@@ -1126,18 +1143,18 @@ function pdfName(pc_,L,a,o,cx,y,size){ // Notenname mittig, Oktavstriche als kle
   for(let i=0;i<np;i++){const xs=x0+w+size*0.12+i*pw;pc_.beginPath();pc_.moveTo(xs+size*0.13,y-size*0.74);pc_.lineTo(xs,y-size*0.44);
     pc_.lineWidth=size*0.085;pc_.strokeStyle='#000';pc_.stroke();}
 }
-function bag(list,n){ // gemischte Auswahl mit Wiederholungen, keine zwei gleichen nacheinander
-  const out=[];let last=null;
-  const many=new Set(list).size>1;
-  while(out.length<n){const x=list[Math.floor(Math.random()*list.length)];if(many&&x===last)continue;out.push(x);last=x;}
+function deal(list,n){ // Arbeitsblatt: so viele Runden aus dem Stapel, bis n Noten gezogen sind
+  const out=[];let last=null;const kf=x=>x.D+'/'+x.acc;
+  while(out.length<n){const r=shuffleNoRepeat(list,kf,last);for(const x of r){if(out.length<n)out.push(x);}last=kf(out[out.length-1]);}
   return out;
 }
 /* Arbeitsblatt: Zufallsauswahl einmal erzeugen, dann als Vorschau (Canvas) und PDF zeichnen */
 let WS=null;
 function wsGen(){
   const e=weighted(toneEntries()),T=e.filter(x=>x.staff==='T'),B=e.filter(x=>x.staff==='B');
-  const part=list=>list.length?{l:bag(list,4),r:bag(list,4)}:null;
-  return {title:'Arbeitsblatt Notenlesen – '+tmLong(),sys:[0,1,2,3].map(()=>({T:part(T),B:part(B)}))};
+  const dT=T.length?deal(T,32):null,dB=B.length?deal(B,32):null; // 4 Systeme × (4 links + 4 rechts)
+  const part=(d,i)=>d?{l:d.slice(i*8,i*8+4),r:d.slice(i*8+4,i*8+8)}:null;
+  return {title:'Arbeitsblatt Notenlesen – '+tmLong(),sys:[0,1,2,3].map(i=>({T:part(dT,i),B:part(dB,i)}))};
 }
 const WSW=595.28,WSH=841.89;
 function wsDraw(c,data,io){
